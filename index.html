@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-Book</title>
+  <meta name="description" content="E-Book — A beautiful ebook platform for every device.">
+  <meta property="og:title" content="E-Book">
+  <meta property="og:description" content="Upload, convert, and publish interactive, mobile-ready eBooks in minutes.">
+  <meta name="theme-color" content="#f7f3e9">
+  <style>
+    :root { --bg:#f7f3e9; --card:#ffffff; --text:#2b2b2b; --muted:#616161; --accent:#8b1e3f; --accent2:#e8b44b; }
+    * { box-sizing: border-box; }
+    html,body { height:100%; }
+    body {
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: radial-gradient(1000px 600px at 20% 0%, #efe7d7 0%, #f7f3e9 60%, #fbf9f4 100%);
+      display:block; padding:0;
+    }
+    .wrap { width:100%; max-width: 1100px; margin: 0 auto; padding: 32px; }
+    .nav { position:sticky; top:0; z-index:1000; background: rgba(255,255,255,.9); backdrop-filter: saturate(120%) blur(8px); display:flex; align-items:center; justify-content:space-between; padding: 12px 24px; border-bottom: 1px solid color-mix(in oklab, var(--card) 88%, #000 12%); }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.3px; }
+    .brand-badge { width:32px; height:32px; border-radius:8px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display:grid; place-items:center; color:#fff; font-weight:900; }
+    .links { display:flex; gap:14px; align-items:center; flex-wrap: wrap; }
+    .links a { color: var(--muted); text-decoration:none; font-size: 14px; }
+    .links a:hover { color: var(--text); }
+    .card { background: color-mix(in oklab, var(--card) 100%, #000 0%); border: 1px solid color-mix(in oklab, var(--card) 88%, #000 12%); border-radius: 18px; overflow:hidden; box-shadow: 0 20px 60px rgba(0,0,0,.08); }
+    .hero { padding: 36px 28px 24px; display:grid; grid-template-columns: 1.1fr .9fr; gap: 20px; }
+    .hero h1 { margin:0 0 12px; font-size: clamp(28px, 5vw, 48px); line-height:1.05; }
+    .hero p.lead { margin:0 0 18px; font-size: clamp(15px, 2.2vw, 18px); color: var(--muted); }
+    .cta-row { display:flex; gap:12px; flex-wrap:wrap; }
+    .cta { background: linear-gradient(135deg, var(--accent), var(--accent2)); color:#ffffff; border:none; border-radius:12px; padding: 14px 18px; font-weight: 800; cursor: pointer; text-decoration:none; }
+    .ghost { background: transparent; color: var(--text); border:1px solid color-mix(in oklab, var(--text) 14%, #000 86%); text-decoration:none; border-radius:12px; padding: 14px 18px; font-weight:700; }
+    .preview { aspect-ratio: 3/4; border-radius: 12px; background: #fff; border: 1px solid color-mix(in oklab, var(--card) 88%, #000 12%); display:grid; place-items:center; }
+    .preview .book { width: 82%; height: 90%; border-radius: 12px; overflow:hidden; box-shadow: 0 20px 40px rgba(0,0,0,.18); position: relative; }
+    .preview .book::after { content:""; position:absolute; inset:0; border-radius:12px; box-shadow: inset 0 0 20px rgba(0,0,0,.08); }
+    .preview img { width:100%; height:100%; object-fit: cover; }
+    .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 22px; border-top: 1px dashed color-mix(in oklab, var(--card) 88%, #000 12%); background: #fff; }
+    .feature { padding:16px; border:1px solid color-mix(in oklab, var(--card) 88%, #000 12%); border-radius:12px; background: #faf7ef; }
+    .feature h3 { margin:0 0 8px; font-size: 16px; }
+    .feature p { margin:0; color: var(--muted); font-size: 14px; }
+    .section { margin: 26px 0; padding: 24px; border-radius: 14px; background: #ffffff; border:1px solid color-mix(in oklab, var(--card) 88%, #000 12%); }
+    .section h2 { margin:0 0 10px; font-size: 22px; }
+    .section p, .section li { color: var(--muted); font-size: 14px; }
+    .offers { display:grid; grid-template-columns: 1fr; gap:8px; padding-left: 18px; }
+    .floating-buy { position: fixed; right: 24px; bottom: 24px; z-index: 9999; background: linear-gradient(135deg, var(--accent), var(--accent2)); color:#ffffff; padding: 14px 18px; border-radius: 999px; font-weight: 800; box-shadow: 0 10px 30px rgba(139,30,63,.25); text-decoration: none; }
+    @keyframes pulse { 0%,100% { transform: translateY(0); box-shadow: 0 8px 24px rgba(139,30,63,.25); } 50% { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(232,180,75,.25);} }
+    .floating-buy { animation: pulse 2.5s infinite; }
+    .pricing { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .price-card { padding:16px; border:1px solid color-mix(in oklab, var(--card) 88%, #000 12%); border-radius:12px; background: #faf7ef; display:grid; gap:8px; }
+    .price { font-size: 28px; font-weight: 800; color: var(--accent); }
+    .faq { display:grid; gap:12px; }
+    .faq .q { font-weight:700; }
+    .stats { display:grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .stat-card { padding:16px; border:1px solid color-mix(in oklab, var(--card) 88%, #000 12%); border-radius:12px; background:#faf7ef; text-align:center; }
+    .stat-number { font-size: 28px; font-weight: 800; color: var(--accent); }
+    .media-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .media-card { padding:16px; border:1px solid color-mix(in oklab, var(--card) 88%, #000 12%); border-radius:12px; background:#ffffff; }
+    .security-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .security-card { padding:16px; border:1px solid color-mix(in oklab, var(--card) 88%, #000 12%); border-radius:12px; background:#ffffff; }
+    .support-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .support-card { padding:16px; border:1px solid color-mix(in oklab, var(--card) 88%, #000 12%); border-radius:12px; background:#ffffff; }
+    .logos { display:grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap:16px; align-items:center; }
+    .logos img { display:block; width:100%; height:auto; object-fit:contain; background:#ffffff; padding:10px; border-radius:10px; border:1px solid color-mix(in oklab, var(--card) 88%, #000 12%); box-shadow: 0 6px 16px rgba(0,0,0,.06); }
+    .logo-item { display:grid; justify-items:center; gap:8px; }
+    .logo-name { font-size:12px; color: var(--muted); text-align:center; }
+    .steps { display:grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .preview img { filter: contrast(1.06) saturate(1.08); }
+    .list-cards { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .list-card { padding:16px; border:1px solid color-mix(in oklab, var(--card) 88%, #000 12%); border-radius:12px; background:#faf7ef; box-shadow: 0 8px 16px rgba(0,0,0,.06); transition: transform .2s ease, box-shadow .2s ease; }
+    .list-card:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(0,0,0,.12); }
+    .pill { display:inline-block; padding:6px 10px; border-radius:999px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; font-weight:700; font-size:12px; }
+    .quote-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .quote-card { padding:16px; border:1px solid color-mix(in oklab, var(--card) 88%, #000 12%); border-radius:12px; background:#ffffff; box-shadow: 0 8px 16px rgba(0,0,0,.06); position:relative; }
+    .quote-card::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px; border-radius:12px 0 0 12px; background: linear-gradient(180deg, var(--accent), var(--accent2)); }
+    .faq-list { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    details { border:1px solid color-mix(in oklab, var(--card) 88%, #000 12%); border-radius:12px; background:#ffffff; padding: 12px 14px; }
+    summary { cursor:pointer; font-weight:700; }
+    .chapter-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .chapter-card { padding:16px; border:1px solid color-mix(in oklab, var(--card) 88%, #000 12%); border-radius:12px; background:#ffffff; box-shadow: 0 8px 16px rgba(0,0,0,.06); display:grid; gap:8px; }
+    .chapter-num { width:34px; height:34px; border-radius:999px; display:grid; place-items:center; background: linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; font-weight:800; }
+    .cta { background-size: 200% 200%; animation: ctaPulse 3s ease infinite; box-shadow: 0 8px 24px rgba(139,30,63,.22); transition: transform .2s ease, box-shadow .2s ease; }
+    .cta:hover { transform: translateY(-1px); box-shadow: 0 16px 40px rgba(139,30,63,.35); }
+    .feature, .price-card, .media-card, .security-card, .support-card { transition: transform .2s ease, box-shadow .2s ease; }
+    .feature:hover, .price-card:hover, .media-card:hover, .security-card:hover, .support-card:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(0,0,0,.12); }
+    .floating-buy:hover { transform: translateY(-2px); box-shadow: 0 18px 48px rgba(139,30,63,.35); }
+    .floating-buy { animation: pulse 2.5s infinite, float 4s ease-in-out infinite; }
+    .reveal { opacity: 0; transform: translateY(12px); }
+    .reveal.show { opacity: 1; transform: translateY(0); transition: opacity .5s ease, transform .5s ease; }
+    @keyframes ctaPulse { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    .about-grid { display:grid; grid-template-columns: 1.2fr .8fr; gap: 16px; }
+    .about-card { padding:20px; border:1px solid color-mix(in oklab, var(--card) 88%, #000 12%); border-radius:14px; background:#faf7ef; display:grid; gap:10px; }
+    .about-badges { display:flex; gap:8px; flex-wrap:wrap; }
+    .badge { background: linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; font-weight:700; padding:6px 10px; border-radius:999px; font-size:12px; }
+    .values { display:grid; gap:8px; }
+    .values div { background:#fff; border:1px solid color-mix(in oklab, var(--card) 88%, #000 12%); border-radius:10px; padding:8px 10px; }
+    .contact-grid { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .contact-card { padding:20px; border:1px solid color-mix(in oklab, var(--card) 88%, #000 12%); border-radius:14px; background:#ffffff; }
+    .contact-info { display:grid; gap:10px; }
+    .contact-row { display:flex; align-items:center; gap:10px; }
+    .contact-row .icon { width:28px; height:28px; border-radius:8px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display:grid; place-items:center; color:#fff; font-weight:900; }
+    .contact-form { display:grid; gap:10px; }
+    .contact-form input, .contact-form textarea { width:100%; padding: 10px 12px; border-radius: 10px; border:1px solid color-mix(in oklab, var(--card) 88%, #000 12%); background:#fff; color: var(--text); font-size: 14px; }
+    .contact-form textarea { min-height: 120px; resize: vertical; }
+    .contact-form .actions { display:flex; gap:10px; }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .preview { aspect-ratio: 16/10; }
+      .grid { grid-template-columns: 1fr; }
+      .about-grid { grid-template-columns: 1fr; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .pricing { grid-template-columns: repeat(2, 1fr); }
+      .list-cards { grid-template-columns: repeat(2, 1fr); }
+      .quote-grid { grid-template-columns: repeat(2, 1fr); }
+      .chapter-grid { grid-template-columns: repeat(2, 1fr); }
+      .steps { grid-template-columns: repeat(3, 1fr); }
+      .logos { grid-template-columns: repeat(3, minmax(120px, 1fr)); }
+      .links { gap: 12px; }
+      .links a { padding: 6px 8px; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 16px; }
+      .links { gap:10px; }
+      .pricing { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr; }
+      .media-grid { grid-template-columns: 1fr; }
+      .security-grid { grid-template-columns: 1fr; }
+      .support-grid { grid-template-columns: 1fr; }
+      .list-cards { grid-template-columns: 1fr; }
+      .quote-grid { grid-template-columns: 1fr; }
+      .faq-list { grid-template-columns: 1fr; }
+      .chapter-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .logos { grid-template-columns: repeat(2, minmax(100px, 1fr)); }
+      .cta { padding: 16px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="floating-buy" href="payment.html">Buy Now</a>
+  <section id="home" class="hero-banner" style="min-height:60vh; display:grid; place-items:center; position:relative; overflow:hidden;">
+    <div class="banner-bg" style="position:absolute; inset:0; background-image:url('https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1600&q=60'); background-size:cover; background-position:center;"></div>
+    <div class="banner-overlay" style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(139,30,63,.55), rgba(232,180,75,.35)), radial-gradient(800px 400px at 15% 10%, rgba(255,255,255,.25), transparent 60%); mix-blend:multiply;"></div>
+    <div class="banner-content" style="position:relative; text-align:center; padding: 24px; max-width: 900px;">
+      <div style="display:inline-block; padding:10px 14px; background: rgba(255,255,255,.85); color: var(--accent); border-radius:999px; font-weight:800; margin-bottom:14px;">E-Book</div>
+      <h1 style="margin:0 0 10px; font-size: clamp(32px, 6vw, 64px); color:#fff; text-shadow: 0 6px 24px rgba(0,0,0,.35)">Convert PDFs to beautiful eBooks</h1>
+      <p style="margin:0 0 18px; font-size: clamp(15px, 2.2vw, 18px); color:#fff; opacity:.92">Upload, convert, and publish interactive, mobile-ready eBooks in minutes.</p>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <a class="cta" href="payment.html" style="box-shadow: 0 10px 30px rgba(0,0,0,.35)">Start Free Trial</a>
+        <a class="cta ghost" href="#features" style="background: rgba(255,255,255,.2); color:#fff; border:1px solid rgba(255,255,255,.35)">Explore Features</a>
+      </div>
+      <div class="scroll-indicator" style="margin-top:22px; color:#fff; opacity:.8; font-size:13px;">Scroll to discover more</div>
+    </div>
+  </section>
+  <div class="nav">
+    <div class="brand">
+      <div class="brand-badge">E</div>
+      <div>E-Book</div>
+    </div>
+    <div class="links">
+      <a href="#home">Home</a>
+      <a href="#trusted">Trusted By</a>
+      <a href="#features">Features</a>
+      <a href="#advantages">Advantages</a>
+      <a href="#stats">Highlights</a>
+      <a href="#how">How It Works</a>
+      <a href="#interactive">Interactive</a>
+      <a href="#security">Security</a>
+      <a href="#support">Support</a>
+      <a href="#chapters">Chapters</a>
+      <a href="#testimonials">Testimonials</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a href="#about">About</a>
+      <a href="#offers">Offers</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+  <div class="wrap">
+    <section id="trusted" class="section" style="text-align:center">
+      <h2>Trusted by creators & teams</h2>
+      <div class="logos">
+        <div class="logo-item">
+          <img src="C:\Users\dell\Downloads\3cba604e-c704-4cbb-baf0-08c16547023e.jpg" alt="Paperleaf Press" title="Paperleaf Press">
+          <div class="logo-name">Paperleaf Press</div>
+        </div>
+        <div class="logo-item">
+          <img src="C:\Users\dell\Downloads\daae84ee-1097-400e-9857-664a0bcb1d97.jpg" alt="Creator Studio" title="Creator Studio">
+          <div class="logo-name">Creator Studio</div>
+        </div>
+        <div class="logo-item">
+          <img src="C:\Users\dell\Downloads\6d5971f1-0db1-44c3-84c9-98f09c04f534.png" alt="NovelStack" title="NovelStack">
+          <div class="logo-name">NovelStack</div>
+        </div>
+        <div class="logo-item">
+          <img src="C:\Users\dell\Downloads\d22b14d2-96f3-4122-8f6e-414cb75f3523.png" alt="Readly Hub" title="Readly Hub">
+          <div class="logo-name">Readly Hub</div>
+        </div>
+        <div class="logo-item">
+          <img src="C:\Users\dell\Downloads\06fdb4d7-9ade-4a19-81a3-585059b0ea99.png" alt="BookWorks" title="BookWorks">
+          <div class="logo-name">BookWorks</div>
+        </div>
+      </div>
+    </section>
+    <div class="card">
+      <div class="hero">
+        <div>
+          <h1>Your ebook platform, simplified</h1>
+          <p class="lead">Publish, sell, and read in one place. Instant access after purchase. Optimized for mobile and desktop.</p>
+          <div class="cta-row">
+            <a class="cta" href="payment.html">Buy Now</a>
+            <a class="cta ghost" href="#chapters">Read a Sample</a>
+          </div>
+        </div>
+        <div class="preview"><div class="book"><img src="https://covers.openlibrary.org/b/isbn/9780590353427-L.jpg" alt="E-Book cover" loading="lazy" decoding="async"></div></div>
+      </div>
+      <div id="features" class="grid">
+        <div class="feature"><h3>PDF to eBook</h3><p>Instantly convert PDFs into interactive, page-turning eBooks.</p></div>
+        <div class="feature"><h3>Secure & Controlled</h3><p>Protect access with controls and flexible sharing.</p></div>
+        <div class="feature"><h3>Mobile Ready</h3><p>Deliver seamless reading across phones, tablets, and desktops.</p></div>
+        <div class="feature"><h3>Ad‑Free</h3><p>Focus on your content without distractions.</p></div>
+        <div class="feature"><h3>Built‑in Search</h3><p>Find chapters fast with intuitive navigation.</p></div>
+        <div class="feature"><h3>Rich Media</h3><p>Embed images and videos to elevate every page.</p></div>
+      </div>
+    </div>
+    <section id="advantages" class="section">
+      <h2>Advantages</h2>
+      <div class="adv-grid" style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+        <div class="feature"><h3>Instant Access</h3><p>Start reading seconds after purchase.</p></div>
+        <div class="feature"><h3>Beautiful Reading</h3><p>Clean layout optimized for long sessions.</p></div>
+        <div class="feature"><h3>Secure</h3><p>Trusted payment flows and protected links.</p></div>
+        <div class="feature"><h3>Cross‑Device</h3><p>Seamless experience on desktop, tablet, and phone.</p></div>
+        <div class="feature"><h3>Easy Navigation</h3><p>Jump between chapters and bookmarks quickly.</p></div>
+        <div class="feature"><h3>Updates</h3><p>Continuous improvements and new content.</p></div>
+      </div>
+    </section>
+    <section id="stats" class="section" style="text-align:center">
+      <h2>Highlights</h2>
+      <div class="stats">
+        <div class="stat-card"><div class="stat-number">4,000+</div><div>Organizations trust E-Book</div></div>
+        <div class="stat-card"><div class="stat-number">60s</div><div>From PDF to published</div></div>
+        <div class="stat-card"><div class="stat-number">100%</div><div>Ad‑free reading</div></div>
+        <div class="stat-card"><div class="stat-number">Multi‑device</div><div>Optimized for every screen</div></div>
+      </div>
+    </section>
+    <section id="how" class="section">
+      <h2>How It Works</h2>
+      <div class="steps">
+        <div class="feature"><h3>1</h3><p>Upload your PDF</p></div>
+        <div class="feature"><h3>2</h3><p>Auto convert to eBook</p></div>
+        <div class="feature"><h3>3</h3><p>Customize design</p></div>
+        <div class="feature"><h3>4</h3><p>Publish securely</p></div>
+        <div class="feature"><h3>5</h3><p>Share & grow</p></div>
+      </div>
+    </section>
+    <section id="interactive" class="section">
+      <h2>Interactive eBooks</h2>
+      <div class="media-grid">
+        <div class="media-card"><div style="font-weight:700">Page‑turn effect</div><div style="color: var(--muted)">Smooth, realistic page experience.</div></div>
+        <div class="media-card"><div style="font-weight:700">Embed media</div><div style="color: var(--muted)">Add videos, images, and rich content.</div></div>
+        <div class="media-card"><div style="font-weight:700">On‑brand design</div><div style="color: var(--muted)">Customize colors and layout.</div></div>
+      </div>
+    </section>
+    <section id="security" class="section">
+      <h2>Security & Access</h2>
+      <div class="security-grid">
+        <div class="security-card"><div style="font-weight:700">Access control</div><div style="color: var(--muted)">Manage who can view, download, and share.</div></div>
+        <div class="security-card"><div style="font-weight:700">Protected links</div><div style="color: var(--muted)">Secure, trackable distribution.</div></div>
+        <div class="security-card"><div style="font-weight:700">Reader privacy</div><div style="color: var(--muted)">Ad‑free reading focused on trust.</div></div>
+      </div>
+    </section>
+    <section id="support" class="section">
+      <h2>Support & Fair Pricing</h2>
+      <div class="support-grid">
+        <div class="support-card"><div style="font-weight:700">Dedicated support</div><div style="color: var(--muted)">Friendly help at every stage.</div></div>
+        <div class="support-card"><div style="font-weight:700">Transparent plans</div><div style="color: var(--muted)">Simple pricing that grows with you.</div></div>
+        <div class="support-card"><div style="font-weight:700">Free trial</div><div style="color: var(--muted)">Start today without a credit card.</div></div>
+      </div>
+      <div style="margin-top:14px"><a class="cta" href="payment.html">Start Free Trial</a></div>
+    </section>
+    <section id="chapters" class="section">
+      <h2>Chapters Preview</h2>
+      <p>Get a feel for the content with a sneak peek at the first chapters.</p>
+      <div class="chapter-grid">
+        <div class="chapter-card"><div class="chapter-num">1</div><div>Getting Started with E-Book</div><div style="color: var(--muted)">Introduction to the platform</div></div>
+        <div class="chapter-card"><div class="chapter-num">2</div><div>Publishing Basics</div><div style="color: var(--muted)">From manuscript to ebook</div></div>
+        <div class="chapter-card"><div class="chapter-num">3</div><div>Monetization Strategies</div><div style="color: var(--muted)">Pricing and promos</div></div>
+        <div class="chapter-card"><div class="chapter-num">4</div><div>Engaging Your Readers</div><div style="color: var(--muted)">Community and feedback</div></div>
+        <div class="chapter-card"><div class="chapter-num">5</div><div>Analytics and Growth</div><div style="color: var(--muted)">Measure and improve</div></div>
+      </div>
+    </section>
+    <section id="testimonials" class="section">
+      <h2>Testimonials</h2>
+      <div class="quote-grid">
+        <div class="quote-card">“Sold my first 100 copies in a week.” — A. Sharma</div>
+        <div class="quote-card">“Reading on mobile is super clean and fast.” — K. Patel</div>
+        <div class="quote-card">“Publishing took minutes, not days.” — R. Kumar</div>
+      </div>
+    </section>
+    <section id="pricing" class="section reveal">
+      <h2>Pricing</h2>
+      <div class="pricing">
+        <div class="price-card"><div>Starter</div><div class="price">₹199</div><div>Single ebook access</div><a class="cta" href="payment.html">Buy Starter</a></div>
+        <div class="price-card"><div>Pro</div><div class="price">₹299</div><div>E-Book access + updates</div><a class="cta" href="payment.html">Buy Pro</a></div>
+        <div class="price-card"><div>Bundle</div><div class="price">₹599</div><div>3 ebooks + lifetime updates</div><a class="cta" href="payment.html">Buy Bundle</a></div>
+      </div>
+    </section>
+    <section id="faq" class="section">
+      <h2>FAQ</h2>
+      <div class="faq-list">
+        <details>
+          <summary>How do I access my ebook?</summary>
+          <div>You receive an email with your download and library link instantly.</div>
+        </details>
+        <details>
+          <summary>Which payment methods are supported?</summary>
+          <div>Card, UPI, PayPal, and more via your configured provider.</div>
+        </details>
+        <details>
+          <summary>Can I read on any device?</summary>
+          <div>Yes, E-Book is optimized for phones, tablets, and desktops.</div>
+        </details>
+        <details>
+          <summary>Can I update my ebook after publishing?</summary>
+          <div>Yes, you can push updates and refresh content anytime.</div>
+        </details>
+      </div>
+    </section>
+    <section id="about" class="section">
+      <h2>About E-Book</h2>
+      <div class="about-grid">
+        <div class="about-card">
+          <div style="font-size:18px; font-weight:800; color: var(--accent)">Our Mission</div>
+          <div>E-Book helps creators convert PDFs into interactive, beautiful ebooks and deliver a premium, ad-free reading experience across devices.</div>
+          <div class="about-badges">
+            <div class="badge">Fast</div>
+            <div class="badge">Secure</div>
+            <div class="badge">Mobile‑Ready</div>
+            <div class="badge">On‑Brand</div>
+          </div>
+        </div>
+        <div class="about-card">
+          <div style="font-size:18px; font-weight:800; color: var(--accent)">Our Values</div>
+          <div class="values">
+            <div>Creator‑first tools</div>
+            <div>Simple publishing</div>
+            <div>Reader privacy</div>
+            <div>Continuous updates</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="offers" class="section">
+      <h2>Offers</h2>
+      <div class="list-cards">
+        <div class="list-card"><div class="pill">Limited</div><div style="font-weight:700">Launch offer: 30% off</div><div style="color: var(--muted)">For early buyers</div></div>
+        <div class="list-card"><div class="pill">Best Value</div><div style="font-weight:700">Bundle: 3 ebooks</div><div style="color: var(--muted)">Includes lifetime updates</div></div>
+        <div class="list-card"><div class="pill">Anywhere</div><div style="font-weight:700">Access anywhere</div><div style="color: var(--muted)">Phone, tablet, and laptop</div></div>
+      </div>
+    </section>
+    <section id="contact" class="section">
+      <h2>Contact Us</h2>
+      <div class="contact-grid">
+        <div class="contact-card">
+          <div class="contact-info">
+            <div class="contact-row">
+              <div class="icon">@</div>
+              <div>
+                <div style="font-weight:700">Email</div>
+                <div style="color: var(--muted)">gentizeebook@gmail.com</div>
+              </div>
+            </div>
+            <div class="contact-row">
+              <div class="icon">☎</div>
+              <div>
+                <div style="font-weight:700">WhatsApp</div>
+                <div style="color: var(--muted)">+91 9876543210</div>
+              </div>
+            </div>
+            <div class="contact-row">
+              <div class="icon">⏰</div>
+              <div>
+                <div style="font-weight:700">Hours</div>
+                <div style="color: var(--muted)">Mon–Sat, 24 hours</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="contact-card">
+          <form class="contact-form" onsubmit="event.preventDefault(); this.querySelector('button').textContent='Sent'; this.querySelector('button').disabled=true;">
+            <input type="text" placeholder="Your Name" required>
+            <input type="email" placeholder="Your Email" required>
+            <textarea placeholder="Message"></textarea>
+            <div class="actions">
+              <button class="cta" type="submit">Send Message</button>
+              <a class="ghost" href="payment.html">Buy Now</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+    <div class="footer" style="text-align:center; color: var(--muted); font-size: 13px; margin-top: 20px;">© 2025 E-Book. All Rights Reserved.</div>
+  </div>
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) e.target.classList.add('show');
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.section, .feature, .price-card, .media-card, .security-card, .support-card, .hero h1, .hero .lead, .preview .book')
+    .forEach((el) => { el.classList.add('reveal'); observer.observe(el); });
+</script>
+</body>
+</html>
